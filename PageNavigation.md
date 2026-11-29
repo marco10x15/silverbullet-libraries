@@ -1,12 +1,11 @@
 ---
 name: "Library/MG/PageNavigation"
 tags: meta/library
-version: "1.07"
+version: "1.08"
 versionDate: 2026-10-06
 pageDecoration.prefix: "📃 "
 share.uri: "github:marco10x15/silverbullet-libraries/PageNavigation.md"
 ---
-
 
 # Page Navigation Functions
 
@@ -614,6 +613,12 @@ view.define {
   end,
 }
 ```
+
+## Modifiche 1.08
+
+* SilverBullet 3.x: rimosso codice che rendeva incompatibile la libreria con Silverbulelt 3.0
+
+##
 
 ## Modifiche 1.07
 
