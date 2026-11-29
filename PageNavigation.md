@@ -2,7 +2,7 @@
 name: "Library/MG/PageNavigation"
 tags: meta/library
 version: "1.08"
-versionDate: 2026-10-06
+versionDate: 2026-11-28
 pageDecoration.prefix: "📃 "
 share.uri: "github:marco10x15/silverbullet-libraries/PageNavigation.md"
 ---
