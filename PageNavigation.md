@@ -102,7 +102,6 @@ config.define(
     items = {
       type = "string",
     },
-    default = {},
   }
 )
 
