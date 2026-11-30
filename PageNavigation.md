@@ -390,7 +390,13 @@ end
 -- da richiamare all'interno del frontmatter
 -- sostitutiva del bradcrumb
 
+-- ============================================================
+-- NAVBAR
+-- ============================================================
+-- barra di navigazione: precedente, padre, successiva
+-- da richiamare all'interno del frontmatter
 function page.navbar(pageName)
+  pageName = pageName or editor.getCurrentPage()
   return riga(
     linkPagina(page.prec(pageName)),
     linkPagina(page.up(pageName)),
@@ -408,14 +414,14 @@ local function riga(sx, centro, dx)
   }
 end
 
--- link cliccabile alla pagina, stringa vuota se assente
+-- link cliccabile alla pagina; stringa vuota se assente ("" o nil)
 local function linkPagina(nome)
-  if not nome then return "" end
+  if not nome or nome == "" then return "" end
   local meta = index.getObjectByRef(nome, "page", nome)
   return dom.a {
     class = "fm-link",
     onclick = function() editor.navigate(nome) end,
-    (meta and meta.displayName) or page.nome(nome) or nome,
+    (meta and meta.displayName) or page.nome(nome),
   }
 end
 
@@ -663,6 +669,32 @@ view.define {
   end,
 }
 ```
+
+
+
+```space-style
+/* Library/MG/PageNavigation – navbar */
+.fm-riga {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  gap: 0.5em;
+  margin-top: 0.5em;
+}
+.fm-riga .fm-sx     { justify-self: start; }
+.fm-riga .fm-centro { justify-self: center; }
+.fm-riga .fm-dx     { justify-self: end; }
+
+.fm-link {
+  color: #8a5a00;
+  text-decoration: underline;
+  cursor: pointer;
+}
+```
+
+
+
+
 
 ## Modifiche 1.09
 
