@@ -1,10 +1,9 @@
 ---
 name: "Library/MG/PageNavigation"
 tags: meta/library
-version: "1.08"
-versionDate: 2026-11-28
+version: "1.09"
+versionDate: 2026-11-30
 pageDecoration.prefix: "📃 "
-share.uri: "github:marco10x15/silverbullet-libraries/PageNavigation.md"
 ---
 
 # Page Navigation Functions
@@ -18,7 +17,6 @@ La libreria utilizza le API correnti SilverBullet v2 e separa:
 * navigazione precedente/successiva;
 * costruzione del breadcrumb;
 * configurazione delle pagine escluse dal breadcrumb automatico.
-    
 
 Le funzioni accettano opzionalmente un `path`. Se omesso viene utilizzata la pagina corrente.
 
@@ -26,18 +24,19 @@ Le etichette del breadcrumb utilizzano esclusivamente `displayName`; se l'attrib
 
 ## Funzioni
 
-| Funzione | Restituisce | Descrizione |
-| --- | --- | --- |
-| `page.parents(path)` | table | Genitori della pagina |
-| `page.sister(path)` | table | Sorelle dirette, comprese quelle al livello root |
-| `page.child(path)` | table | Figli diretti; restituisce sempre una table |
-| `page.up(path)` | string | Path della pagina padre |
-| `page.prec(path)` | string | Sorella precedente |
-| `page.succ(path)` | string | Sorella successiva |
-| `page.nome(path)` | string | Ultimo segmento del path |
-| `page.lev(path)` | number | Livello della pagina |
-| `page.breadcrumb(path, includeNav)` | string | Breadcrumb della pagina indicata |
-| `breadcrumb()` | string/nil | Breadcrumb automatico della pagina corrente |
+| Funzione                            | Restituisce | Descrizione                      |
+| ----------------------------------- | ----------- | -------------------------------- |
+| `page.parents(path)`                | table       | Genitori della pagina            |
+| `page.sister(path)`                 | table       | Sorelle dirette, comprese quelle al livello root |
+| `page.child(path)`                  | table       | Figli diretti; restituisce sempre una table |
+| `page.up(path)`                     | string      | Path della pagina padre          |
+| `page.prec(path)`                   | string      | Sorella precedente               |
+| `page.succ(path)`                   | string      | Sorella successiva               |
+| `page.nome(path)`                   | string      | Ultimo segmento del path         |
+| `page.lev(path)`                    | number      | Livello della pagina             |
+| `page.breadcrumb(path, includeNav)` | string      | Breadcrumb della pagina indicata |
+| `breadcrumb()`                      | string/nil  | Breadcrumb automatico della pagina corrente |
+| page.navbar()                       |             | html formattao per frontmatter   |
 
 ## Configurazione
 
@@ -69,6 +68,7 @@ La configurazione precedente esclude quindi:
 `page.breadcrumb(path, includeNav)` rimane sempre richiamabile direttamente: le esclusioni riguardano soltanto il breadcrumb automatico renderizzato nella parte superiore della pagina.
 
 ## Implementation
+
 
 ```space-lua
 page = page or {}
@@ -384,6 +384,42 @@ end
 
 
 -- ============================================================
+-- NAVBAR
+-- ============================================================
+-- barra di navigazione: precedente, padre, successiva
+-- da richiamare all'interno del frontmatter
+-- sostitutiva del bradcrumb
+
+function page.navbar(pageName)
+  return riga(
+    linkPagina(page.prec(pageName)),
+    linkPagina(page.up(pageName)),
+    linkPagina(page.succ(pageName))
+  )
+end
+
+-- riga a tre zone: sinistra, centro, destra (nell'ordine passato)
+local function riga(sx, centro, dx)
+  return dom.div {
+    class = "fm-riga",
+    dom.span { class = "fm-sx", sx or "" },
+    dom.span { class = "fm-centro", centro or "" },
+    dom.span { class = "fm-dx", dx or "" },
+  }
+end
+
+-- link cliccabile alla pagina, stringa vuota se assente
+local function linkPagina(nome)
+  if not nome then return "" end
+  local meta = index.getObjectByRef(nome, "page", nome)
+  return dom.a {
+    class = "fm-link",
+    onclick = function() editor.navigate(nome) end,
+    (meta and meta.displayName) or page.nome(nome) or nome,
+  }
+end
+
+-- ============================================================
 -- BREADCRUMB
 -- ============================================================
 
@@ -590,6 +626,20 @@ function breadcrumb()
 end
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 -- ============================================================
 -- ATTIVAZIONE
 -- ============================================================
@@ -614,11 +664,9 @@ view.define {
 }
 ```
 
-## Modifiche 1.08
+## Modifiche 1.09
 
-* SilverBullet 3.x: rimosso codice che rendeva incompatibile la libreria con Silverbulelt 3.0
-
-##
+* SilverBullet 3.x: introdotto page.navbar() da utilizzare nel frontmatter per navigare (precedente, padre, seguente)
 
 ## Modifiche 1.07
 
@@ -637,7 +685,6 @@ view.define {
 * le esclusioni sono gerarchiche ma rispettano i confini del path: l'esclusione `"index"` non esclude, ad esempio, `"indexTest"`;
 * mantenuta una sola query `index.pages()` per recuperare i `displayName` necessari alla costruzione del breadcrumb;
 * verificato il funzionamento della configurazione, della navigazione e del breadcrumb nello Space **Mio Diario** con SilverBullet 2.11.1.
-    
 
 ## Modifiche 1.02
 
@@ -645,7 +692,6 @@ view.define {
 * `includeNav=false` produce il solo percorso gerarchico, adatto all'inserimento dentro altri widget;
 * il wrapper globale `breadcrumb()` rimane disponibile per compatibilità;
 * il top widget non renderizza più il breadcrumb sulle pagine `luoghi` e `luoghi/...`: la visualizzazione viene delegata alla scheda geografica di `Mio_Diario_1.03`.
-    
 
 ## Ottimizzazioni 1.01
 
